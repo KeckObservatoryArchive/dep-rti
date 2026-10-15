@@ -377,3 +377,12 @@ class Scales(instrument.Instrument):
         files = []
 
         return files
+
+
+    def make_jpg(self):
+        """
+        Override to do nothing for SCALES since any jpg's will come
+        from the DRP and not the raw data.
+        """
+        return True
+    
