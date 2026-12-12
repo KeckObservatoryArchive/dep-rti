@@ -187,6 +187,7 @@ class Nirspec(instrument.Instrument):
                     koaimtyp = 'arclamp'
                 else:
                     koaimtyp = 'undefined'
+                    log.info(f'set_koaimtyp: arc lamp on but CALMPOS={calmpos}, CALPPOS={calppos}')
 
             #flats
             elif flat == 0 and calmpos == 'in':
@@ -204,10 +205,11 @@ class Nirspec(instrument.Instrument):
 
             else:
                 koaimtyp = 'undefined'
+                log.info(f'set_koaimtyp: no rule matched (flat={flat}, CALMPOS={calmpos}, CALPPOS={calppos})')
 
         #warn if undefined
         if (koaimtyp == 'undefined'):
-            log.info('set_koaimtyp: Could not determine KOAIMTYP from OBSTYPE value')
+            log.info(f'set_koaimtyp: Could not determine KOAIMTYP (OBSTYPE={obstype})')
             #self.log_warn("KOAIMTYP_UDF")
 
         #update keyword
