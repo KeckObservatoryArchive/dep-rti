@@ -171,6 +171,7 @@ class Osiris(instrument.Instrument):
                 if self.is_at_domeflat():
                     return 'flatlamp'
                 else:
+                    log.info('get_koaimtyp: imager flat lamp on but not at dome flat position')
                     return 'undefined'
             if domestat in stat and axestat in stat:
                 return 'object'
@@ -188,6 +189,7 @@ class Osiris(instrument.Instrument):
             if domestat in stat and axestat in stat:
                 return 'object'
 
+        log.info(f'get_koaimtyp: no rule matched (INSTR={instr}, DOMESTAT={domestat}, AXESTAT={axestat})')
         return 'undefined'
 
     def set_wcs_keywords(self):
@@ -504,7 +506,6 @@ class Osiris(instrument.Instrument):
             f"{datadir}/{koaid}.lev2_sum_positive_slices.jpg"
         ]
         for f in searchfiles:
-            print(f)
             if os.path.isfile(f): files.append(f)
 
         if len(files) == 0:
