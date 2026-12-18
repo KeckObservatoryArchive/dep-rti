@@ -189,6 +189,7 @@ class Nirc2(instrument.Instrument):
                 if self.is_at_domeflat():
                     return 'flatlamp'
                 else:
+                    log.info('get_koaimtyp: OBSFNAME=telescope, flat lamp on but not at dome flat position')
                     return 'undefined'
             if domestat in stat and axestat in stat:
                 return 'object'
@@ -196,6 +197,8 @@ class Nirc2(instrument.Instrument):
                 if self.is_at_domeflat():
                     return 'flatlampoff' # check for tel position?
 
+            log.info(f'get_koaimtyp: OBSFNAME=telescope, not tracking (DOMESTAT={domestat}, '
+                     f'AXESTAT={axestat}) and not at dome flat position')
             return 'undefined'
 
         # OBSFNAME = telsim is for internal calibrations
@@ -212,6 +215,7 @@ class Nirc2(instrument.Instrument):
             if lamppwr == 1:
                 return 'flatlamp'
 
+            log.info('get_koaimtyp: OBSFNAME=telsim but no arc or flat lamp powered')
             return 'undefined'
 
         # Other OBSFNAME values

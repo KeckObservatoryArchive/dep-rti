@@ -174,7 +174,9 @@ class Mosfire(instrument.Instrument):
 
         # Warn if undefined
         if koaimtyp == 'undefined':
-            log.info('set_koaimtyp: Could not determine KOAIMTYP value')
+            log.info(f'set_koaimtyp: Could not determine KOAIMTYP value (OBSMODE={obsmode}, '
+                     f'arc power={power}, dust cover={dustCover or "unknown"} '
+                     f'[MDCMECH={mdcmech}, MDCSTAT={mdcstat}], flatlampPos={flatlampPos})')
             #self.log_warn("KOAIMTYP_UDF")
 
         # Update keyword

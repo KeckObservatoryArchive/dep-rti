@@ -121,11 +121,10 @@ class Hires(instrument.Instrument):
         '''
         
         koaimtyp = 'undefined'
-        if self.get_keyword('AUTOSHUT', False) == None: return koaimtyp
-        if self.get_keyword('LAMPNAME', False) == None: return koaimtyp
-        if self.get_keyword('LMIRRIN', False) == None:  return koaimtyp
-        if self.get_keyword('DARKCLOS', False) == None: return koaimtyp
-        if self.get_keyword('TTIME', False) == None:    return koaimtyp
+        for kw in ('AUTOSHUT', 'LAMPNAME', 'LMIRRIN', 'DARKCLOS', 'TTIME'):
+            if self.get_keyword(kw, False) == None:
+                log.info(f'get_koaimtyp: missing required keyword {kw}')
+                return koaimtyp
 
         lampname = self.get_keyword('LAMPNAME', False)
         if lampname == 'undefined':
@@ -151,6 +150,8 @@ class Hires(instrument.Instrument):
         hatclos = self.get_keyword('HATCLOS', False)
 
         if deckname == None or catcur1 == None or catcur2 == None or hatclos == None:
+            log.info(f'get_koaimtyp: missing keyword (DECKNAME={deckname}, CATCUR1={catcur1}, '
+                     f'CATCUR2={catcur2}, HATCLOS={hatclos})')
             return koaimtyp
 
         xcovclos = self.get_keyword('XCOVCLOS', False)
@@ -160,7 +161,9 @@ class Hires(instrument.Instrument):
             if deckname == 'D5':              koaimtyp = 'trace'
             else:                             koaimtyp = 'flatlamp'
             if lmirrin == 0 and hatclos == 0: koaimtyp = 'object_lamp_on'
-            if lmirrin == 0 and hatclos == 1: koaimtyp = 'undefined'
+            if lmirrin == 0 and hatclos == 1:
+                koaimtyp = 'undefined'
+                log.info('get_koaimtyp: quartz lamp with LMIRRIN=0 and HATCLOS=1')
             return koaimtyp
         elif 'ThAr' in lampname:
             catcur = catcur1
@@ -172,8 +175,12 @@ class Hires(instrument.Instrument):
             if lmirrin == 0 and hatclos == 0:   koaimtyp = 'object_lamp_on'
             if lmirrin == 0 and hatclos == 1:   koaimtyp = 'undefined'
             if xcovclos == 1 and ecovclos == 1: koaimtyp = 'undefined'
+            if koaimtyp == 'undefined':
+                log.info(f'get_koaimtyp: {lampname} lamp but CATCUR={catcur}, LMIRRIN={lmirrin}, '
+                         f'HATCLOS={hatclos}, XCOVCLOS={xcovclos}, ECOVCLOS={ecovclos}')
             return koaimtyp
         elif 'undefined' in lampname:
+            log.info('get_koaimtyp: LAMPNAME is undefined and no quartz lamp on')
             return 'undefined'
 
         if hatclos == 1:
@@ -537,7 +544,7 @@ class Hires(instrument.Instrument):
             slitwidt = round(slitwidt, 3)
             specres = int(specres)
         else:
-            log.info('set_slit_values: Unable to set slit scale keywords')
+            log.warning('set_slit_values: Unable to set slit scale keywords')
 
         self.set_keyword('SLITLEN', slitlen, 'KOA: Slit length projected on sky (arcsec)')
         self.set_keyword('SLITWIDT', slitwidt, 'KOA: Slit width projected on sky (arcsec)')
@@ -601,7 +608,7 @@ class Hires(instrument.Instrument):
 
         # Skip if one or more values not found
         if irot2ang == None or parang == None or el == None:
-            log.info('set_skypa: Could not set skypa')
+            log.warning('set_skypa: Could not set skypa')
             return True
 
         skypa = (2.0 * float(irot2ang) + float(parang) + float(el) + offset) % (360.0)

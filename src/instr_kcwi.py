@@ -166,6 +166,8 @@ class Kcwi(instrument.Instrument):
             koaimtyp = 'bias'
         elif self.get_keyword('IMTYPE'):
             koaimtyp = self.get_keyword('IMTYPE').lower()
+        else:
+            log.info(f"get_koaimtyp: IMTYPE missing (CAMERA={camera}, XPOSURE={self.get_keyword('XPOSURE')})")
         return koaimtyp
 
     def set_elaptime(self):

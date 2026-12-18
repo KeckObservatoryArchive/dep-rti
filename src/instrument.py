@@ -780,7 +780,7 @@ class Instrument(dep.DEP):
         #get value
         ofName = self.get_keyword('OFNAME')
         if (ofName == None): 
-            self.log_error('SET_OFNAME_NAME')
+            self.log_error('SET_OFNAME_ERROR')
             return False
 
         #add *.fits to output if it does not exist (to fix old files)
@@ -809,7 +809,7 @@ class Instrument(dep.DEP):
         if len(errors) > 0:
             self.log_warn('EPICS_ARCHIVER_WARNING', str(errors))
         if len(warns) > 0:
-            log.info(f"EPICS archiver warn {dateobs} {utc}: {str(warns)}")
+            log.warning(f"EPICS archiver warn {dateobs} {utc}: {str(warns)}")
 
         #set keywords
         self.set_keyword('WXDOMHUM' , data['wx_domhum'],    'KOA: Weather dome humidity')
