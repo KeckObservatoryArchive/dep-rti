@@ -62,8 +62,13 @@ class Archive():
 
         #inputs
         self.instr = instr.upper()
-        self.filepath = filepath
+        #Make paths absolute now, since start() changes the working directory.
+        #Note that this does not resolve symlinks, so paths must still match koa_status.ofname as stored.
+        self.filepath = os.path.abspath(filepath) if filepath else None
         self.files = files
+        if files:
+            trailing = '/' if files.endswith('/') else ''
+            self.files = os.path.abspath(files) + trailing
         self.dbid = dbid
         self.reprocess = reprocess
         self.starttime = starttime
