@@ -146,6 +146,15 @@ class Archive():
             print("DEP finished successfully.")
 
 
+    def process_file_safe(self, filepath=None, dbid=None):
+        '''Wrap process_file so one failure doesn't abort the rest of a batch.'''
+        try:
+            self.process_file(filepath=filepath, dbid=dbid)
+        except Exception:
+            print(f"ERROR processing filepath={filepath} dbid={dbid}.  Continuing with next.")
+            email_error('ARCHIVE_ERROR', traceback.format_exc(), self.instr)
+
+
     def process_files(self, pattern):
         '''Search a directory for files to process.  Can use glob wildcard match.'''
         if pattern.endswith('/'): pattern += '*'
@@ -162,7 +171,7 @@ class Archive():
             print(f"{len(files)} files found.  Use --confirm option to process these files.\n")
         else:
             for f in files:
-                self.process_file(filepath=f)
+                self.process_file_safe(filepath=f)
 
 
 
@@ -195,7 +204,7 @@ class Archive():
             print(f"{len(rows)} records found.  Use --confirm option to process these records.\n")
         else:
             for row in rows:
-                self.process_file(dbid=row['id'])
+                self.process_file_safe(dbid=row['id'])
 
 
 def email_error(errcode, text, instr='', check_time=True):
