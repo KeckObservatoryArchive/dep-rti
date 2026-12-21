@@ -46,7 +46,7 @@ def main():
 
     #run it 
     archive = Archive(
-        args.instr, filepath=args.filepath, files=args.files, dbid=str(args.dbid),
+        args.instr, filepath=args.filepath, files=args.files, dbid=args.dbid,
         reprocess=args.reprocess, starttime=args.starttime, endtime=args.endtime,
         status=args.status, statuscode=args.statuscode, ofname=args.ofname,
         progid=args.progid, confirm=args.confirm, transfer=args.transfer,
