@@ -96,6 +96,13 @@ class DEP:
 
         # handle any log_error, log_warn or log_invalid calls
         self.handle_dep_errors()
+
+        # close fits file so handles don't accumulate when processing many files
+        if self.fits_hdu is not None:
+            try:
+                self.fits_hdu.close()
+            except Exception:
+                pass
         return ok
 
     def process_lev0(self):
@@ -251,6 +258,8 @@ class DEP:
         #Remove all handlers
         #NOTE: This is important if processing multiple files with archive.py since
         #we reuse global log object and do some renaming of log file (see change_logger())
+        for h in log.handlers:
+            h.close()
         log.handlers = []
 
         # Create a file handler
@@ -511,6 +520,7 @@ class DEP:
 
         #remove old fileHandler and add new
         logger.removeHandler(fileHandler)
+        fileHandler.close()
 
         handle = logging.FileHandler(newfile, mode='a')
         handle.setLevel(logging.INFO)
