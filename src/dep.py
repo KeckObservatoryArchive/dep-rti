@@ -297,8 +297,16 @@ class DEP:
                       " order by id desc")
             log.info(query)
             row = self.db.query('koa', query, getOne=True)
-            if row:
-                self.dbid = row['id']
+            if row is False:
+                self.log_error('QUERY_ERROR', query)
+                return False
+            if not row:
+                #Don't silently create a new record when the caller meant to reprocess
+                #an existing one (usually a path mismatch with koa_status.ofname).
+                self.log_error('REPROCESS_RECORD_NOT_FOUND',
+                               f"No level 0 koa_status record with ofname='{self.filepath}'")
+                return False
+            self.dbid = row['id']
 
         #If we didn't pass in a DB ID, we must have filepath 
         #so insert a new koa_status record and get ID
