@@ -362,7 +362,14 @@ class DEP:
             self.stage_file = self.status.get('stage_file')
             self.filepath   = self.status.get('ofname')
             if self.stage_file and os.path.isfile(self.stage_file):
-                self.filepath = self.stage_file
+                #When reprocessing, the original may have been edited (ie header fix)
+                #after the stage copy was made, so use whichever file is newer.
+                if (self.reprocess and self.ofname and os.path.isfile(self.ofname)
+                        and os.path.getmtime(self.ofname) > os.path.getmtime(self.stage_file)):
+                    log.warning(f"Original file is newer than stage file {self.stage_file}. "
+                                f"Using original: {self.ofname}")
+                else:
+                    self.filepath = self.stage_file
         else:
             #NOTE: We are not loading a fits file and updating certain koa_status cols for DRP
             self.filepath = None 
