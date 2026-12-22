@@ -245,6 +245,9 @@ class Esi(instrument.Instrument):
                 if not flat and not arc: 
                     return 'object'
 
+        log.info(f'get_koaimtyp: no rule matched (OBSTYPE={obstype}, SLMSKNAM={slmsknam}, '
+                 f'HATCHPOS={hatchpos}, flat={flat}, arc={arc}, PRISMNAM={prismnam}, '
+                 f'IMFLTNAM={imfltnam}, AXESTAT={axestat}, DOMESTAT={domestat}, EL={el})')
         return 'undefined'
 
 

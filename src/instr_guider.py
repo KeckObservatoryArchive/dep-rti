@@ -272,7 +272,7 @@ class Guider(instrument.Instrument):
             elaptime = round(ttime,2)
 
         if elaptime == 'null':
-            log.warn('set_elaptime: Could not set ELAPTIME')
+            self.log_warn('SET_ELAPTIME_ERROR', 'TTIME missing')
 
         #update val
         self.set_keyword('ELAPTIME', elaptime, 'KOA: Total integration time')

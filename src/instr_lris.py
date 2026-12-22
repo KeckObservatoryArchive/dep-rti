@@ -168,6 +168,7 @@ class Lris(instrument.Instrument):
         try:
             instrume = self.get_keyword('INSTRUME')
         except:
+            log.info('get_koaimtyp: could not read INSTRUME')
             return 'undefined'
 
         #focus
@@ -185,6 +186,7 @@ class Lris(instrument.Instrument):
         try:
             trapdoor = self.get_keyword('TRAPDOOR')
         except:
+            log.info('get_koaimtyp: could not read TRAPDOOR')
             return 'undefined'
         graname = self.get_keyword('GRANAME')
         grisname = self.get_keyword('GRISNAME')
@@ -217,7 +219,9 @@ class Lris(instrument.Instrument):
                     objectVal = objectVal.replace('flats', 'flat')
                     if objectVal.lower() in ['twiflat', 'twilightflat', 'skyflat']:
                         return 'object'
+                    log.info(f'get_koaimtyp: AXESTAT=in position but OBJECT={objectVal} is not a twilight flat')
                 else:
+                    log.info(f'get_koaimtyp: trapdoor open, no lamps, no AUTOSHUT, AXESTAT={axestat}')
                     return 'undefined'
         elif trapdoor == 'closed':
             #is lamp on?
@@ -262,6 +266,8 @@ class Lris(instrument.Instrument):
                     return 'dark'
 
         #undefined
+        log.info(f'get_koaimtyp: no rule matched (INSTRUME={instrume}, TRAPDOOR={trapdoor}, '
+                 f'GRANAME={graname}, GRISNAME={grisname}, LAMPS={self.get_keyword("LAMPS")})')
         return 'undefined'
 
 
@@ -555,7 +561,7 @@ class Lris(instrument.Instrument):
         ra      = self.get_keyword('RA')
         dec     = self.get_keyword('DEC')
         if ra == None or dec == None:
-            log.warn('set_wcs: Could not set WCS')
+            log.warning('set_wcs: Could not set WCS')
             return True
 
         pixcorrect = lambda x: (x/pixelscale) + 1024
@@ -631,7 +637,7 @@ class Lris(instrument.Instrument):
 
         # Skip if one or more values not found
         if irot2ang == None or parang == None or el == None:
-            log.info('set_skypa: Could not set skypa')
+            log.warning('set_skypa: Could not set skypa')
             return True
         skypa = (2.0 * float(irot2ang) + float(parang) + float(el) + offset) % (360.0)
         self.set_keyword('SKYPA', round(skypa, 4), 'KOA: Position angle on sky (deg)')
@@ -1104,7 +1110,7 @@ class Lris(instrument.Instrument):
                 elaptime = round(ttime)
 
         if elaptime == 'null':
-            log.warn('set_elaptime: Could not set ELAPTIME')
+            self.log_warn('SET_ELAPTIME_ERROR', 'XPOSURE and TTIME missing')
 
         #update val
         self.set_keyword('ELAPTIME', elaptime, 'KOA: Total integration time')

@@ -96,6 +96,13 @@ class DEP:
 
         # handle any log_error, log_warn or log_invalid calls
         self.handle_dep_errors()
+
+        # close fits file so handles don't accumulate when processing many files
+        if self.fits_hdu is not None:
+            try:
+                self.fits_hdu.close()
+            except Exception:
+                pass
         return ok
 
     def process_lev0(self):
@@ -251,6 +258,8 @@ class DEP:
         #Remove all handlers
         #NOTE: This is important if processing multiple files with archive.py since
         #we reuse global log object and do some renaming of log file (see change_logger())
+        for h in log.handlers:
+            h.close()
         log.handlers = []
 
         # Create a file handler
@@ -297,8 +306,16 @@ class DEP:
                       " order by id desc")
             log.info(query)
             row = self.db.query('koa', query, getOne=True)
-            if row:
-                self.dbid = row['id']
+            if row is False:
+                self.log_error('QUERY_ERROR', query)
+                return False
+            if not row:
+                #Don't silently create a new record when the caller meant to reprocess
+                #an existing one (usually a path mismatch with koa_status.ofname).
+                self.log_error('REPROCESS_RECORD_NOT_FOUND',
+                               f"No level 0 koa_status record with ofname='{self.filepath}'")
+                return False
+            self.dbid = row['id']
 
         #If we didn't pass in a DB ID, we must have filepath 
         #so insert a new koa_status record and get ID
@@ -362,7 +379,14 @@ class DEP:
             self.stage_file = self.status.get('stage_file')
             self.filepath   = self.status.get('ofname')
             if self.stage_file and os.path.isfile(self.stage_file):
-                self.filepath = self.stage_file
+                #When reprocessing, the original may have been edited (ie header fix)
+                #after the stage copy was made, so use whichever file is newer.
+                if (self.reprocess and self.ofname and os.path.isfile(self.ofname)
+                        and os.path.getmtime(self.ofname) > os.path.getmtime(self.stage_file)):
+                    log.warning(f"Original file is newer than stage file {self.stage_file}. "
+                                f"Using original: {self.ofname}")
+                else:
+                    self.filepath = self.stage_file
         else:
             #NOTE: We are not loading a fits file and updating certain koa_status cols for DRP
             self.filepath = None 
@@ -496,6 +520,7 @@ class DEP:
 
         #remove old fileHandler and add new
         logger.removeHandler(fileHandler)
+        fileHandler.close()
 
         handle = logging.FileHandler(newfile, mode='a')
         handle.setLevel(logging.INFO)

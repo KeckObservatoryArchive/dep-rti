@@ -243,6 +243,8 @@ class Deimos(instrument.Instrument):
         if 'fcs' in outdir:
             return 'fcscal'
 
+        log.info(f'get_koaimtyp: no rule matched (OBSTYPE={obstype}, SLMSKNAM={slmsknam}, '
+                 f'HATCHPOS={hatchpos}, LAMPS={lamps}, GRATEPOS={gratepos})')
         return 'undefined'
 
 
@@ -267,7 +269,7 @@ class Deimos(instrument.Instrument):
 
         filter = self.get_keyword('DWFILNAM', False)
         if filter == None:
-            log.info('set_filter: Could not set filter, no DWFILNAM value')
+            log.warning('set_filter: Could not set filter, no DWFILNAM value')
         else:
             self.set_keyword('FILTER', filter, 'KOA: Filter name')
         return True
@@ -281,7 +283,7 @@ class Deimos(instrument.Instrument):
 
         mjd = self.get_keyword('MJD-OBS', False)
         if mjd == None:
-            log.info('set_mjd: Could not set MJD, no MJD-OBS value')
+            log.warning('set_mjd: Could not set MJD, no MJD-OBS value')
         else:
             self.set_keyword('MJD', float(mjd), 'KOA: Modified julian day')
         return True

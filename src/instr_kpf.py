@@ -190,7 +190,7 @@ class Kpf(instrument.Instrument):
             elaptime = self._beg_end_time_diff()
 
         if elaptime is None:
-            log.warning('set_elaptime: Could not set ELAPTIME')
+            self.log_warn('SET_ELAPTIME_ERROR', 'ELAPSED missing and could not compute from begin/end times')
             elaptime = 'null'
 
         # update val
@@ -248,6 +248,7 @@ class Kpf(instrument.Instrument):
         # if instrument not defined, return
         imtype = self.get_keyword('IMTYPE')
         if not imtype:
+            log.info('_get_koaimtype: IMTYPE missing or empty')
             return 'undefined'
 
         # handle the SoCal files
@@ -259,6 +260,7 @@ class Kpf(instrument.Instrument):
         if imtype in allowed:
             return imtype
 
+        log.info(f'_get_koaimtype: IMTYPE={imtype} not in allowed values')
         return 'undefined'
 
     def set_prog_info(self):
