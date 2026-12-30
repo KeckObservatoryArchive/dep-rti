@@ -25,6 +25,7 @@ import subprocess
 import pdb
 from pathlib import Path
 from pprint import pprint
+import requests
 
 import metadata
 import update_koapi_send
@@ -123,6 +124,7 @@ class DEP:
             {'name': 'run_psfr',              'crit': True},
             {'name': 'run_dqa',               'crit': True},
             {'name': 'write_lev0_fits_file',  'crit': True},
+            {'name': 'file_checker',          'crit': False},
             {'name': 'make_jpg',              'crit': False},
             {'name': 'set_filesize_mb',       'crit': False},
             {'name': 'create_meta',           'crit': True},
@@ -1425,3 +1427,42 @@ class DEP:
         log.error(f"func: {caller}, db id: {self.dbid}, koaid: {self.koaid}, status: {status}, errcode:{errcode}, text:{text}")
         self.invalids.append(data)
 
+    def file_checker(self):
+        '''
+        Call file_checker API, save data, and add header keyword
+        '''
+        # Configure
+        checker = self.config.get('FILE_CHECKER', None)
+        if not checker:
+            log.info('FILE_CHECKER not defined in config.  Skipping file checker.')
+            return True
+        if self.instr not in checker.get('INSTRUMENTS', []):
+            return True
+        tel = 0 if self.dev == 1 else self.telnr
+        server = checker['API'][tel]['server']
+        port   = checker['API'][tel]['port']
+        url    = f'http://{server}:{port}/check/file'
+        params = {'path': self.outfile.replace('/koadata', f'/k{self.telnr}koadata')}
+        # Call API
+        log.info(f'Calling file checker at {url} with params {params}')
+        try:
+            data = requests.post(url, json=params, timeout=3)
+            data = data.json()
+            log.info(f'filename = {data["filename"]}, status = {data["status"]}')
+        except:
+            log.warning(f'Error calling file checker for {self.outfile}')
+            return True
+        # Save the output to KOA
+        output_file = f'{self.dirs["lev0"]}/{self.koaid}_QC.json'
+        log.info(f'Saving JSON data to {output_file}')
+        with open(output_file, "w") as f:
+            json.dump(data, f, indent=4)
+        # Add to header
+        keyword = 'QCSTATUS'
+        fc_status = data.get('status', None)
+        if fc_status is not None:
+            log.info(f'Adding file checker status to header: {keyword}={fc_status}')
+            cmd = f'modhead {self.outfile} {keyword} {str(fc_status)}'
+            subprocess.run(cmd, shell=True)
+            # Put this keyword in self.hdr for addition to database
+            self.set_keyword(keyword, fc_status)
