@@ -1466,3 +1466,4 @@ class DEP:
             subprocess.run(cmd, shell=True)
             # Put this keyword in self.hdr for addition to database
             self.set_keyword(keyword, fc_status)
+        return True
